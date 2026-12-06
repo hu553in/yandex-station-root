@@ -52,7 +52,7 @@ class StationConfig:
         loader.add_option("station_state", str, "", "Private path for redacted result metadata")
         loader.add_option("station_offer_manifest", str, "", "Firmware manifest path")
         loader.add_option(
-            "station_offer_receipt", str, "", "Existing private one-shot offer receipt"
+            "station_offer_receipt", str, "", "Existing private firmware offer receipt"
         )
 
     def configure(self, _updated):

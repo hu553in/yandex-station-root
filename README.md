@@ -51,10 +51,12 @@ You also need:
 - Incoming TCP ports **80 and 443** on the computer. The optional DNS helper also uses UDP and TCP
   **53**. Allow these from the Station in your firewall, and allow local network access in your VPN.
 
-**If the router only changes DNS for the whole network, stop here.** Use a separate network or a
-router that can isolate the Station's DNS. The helper redirects Yandex names for every device that
-uses it, but the proxy accepts only the selected Station. Network-wide DNS can therefore break the
-setup phone's Yandex requests even when other websites work.
+**If the router only changes DNS for the whole network, stop here.** The helper redirects Yandex
+names for every device that uses it, but the proxy accepts only the selected Station, so
+network-wide DNS can break the setup phone's Yandex requests even when other websites work. Use a
+router that can isolate the Station's DNS, or put only the Station on a separate network: for
+example, a temporary Wi-Fi hotspot on a Linux computer wired to Ethernet (NetworkManager shared mode
+with `dnsmasq` limited to DHCP via `port=0` and `make dns` bound to the hotspot address).
 
 ## 2. Prepare the computer
 
@@ -239,11 +241,14 @@ the [recovery path](#factory-reset-and-firmware-recovery).
 
 ## 5. Keep access after a reboot
 
-With root ADB verified, run:
+With root ADB verified, install the guard **before rebooting the Station**:
 
 ```sh
 make install && make reboot
 ```
+
+After factory recovery, rebooting without the ADB guard may not trigger another `/get_sync_info`
+request and can require another reset.
 
 Wait for the Station to finish starting, then run:
 
@@ -273,10 +278,10 @@ check that root access still works without the helpers.
   reboot applies the launcher change.
 - Originals are saved under `/system/vendor/quasar/`. Keep these backups. The installer refuses
   ambiguous backups or unrelated edits and accepts earlier versions of the same ADB guard.
-- `status` reports the OTA launcher setting and the updater observed in the current boot. If the
-  launcher is disabled but the updater is still `running`, reboot to stop the already launched
-  process. `not observed` is a process snapshot, not proof that an update cannot happen. `unknown`
-  means the probe failed. File-structure checks do not authenticate firmware.
+- `status` reports the saved OTA launcher setting and checks for an updater in the current boot. An
+  updater that is already running can finish an update before the next reboot, even if the launcher
+  setting says `disabled`. `not observed` records what the probe saw at that moment. `unknown` means
+  the probe failed. File-structure checks do not authenticate firmware.
 - **Network ADB has no key authentication on the tested firmware.** Keep port 5555 inside a trusted
   LAN. Do not forward it from the internet. On a shared network, isolate the Station at the router
   and allow management access only from your computer.
@@ -318,16 +323,28 @@ not need to download a ZIP for this procedure.
    ```
 
 3. Once the proxy is listening, power on the Station or configure its Wi-Fi through **Дом с
-   Алисой**. Keep the proxy, DNS, and internet available throughout activation and the update.
+   Алисой**. Keep the proxy, DNS, and internet available while the Station downloads the firmware
+   update (~65 MB).
 4. Check the router's device list. A reset can change the Station's MAC or IP. If the IP or MAC
    changed, stop the proxy, update `config.mk` and the Station's DNS rule, and follow the retry
    instructions below.
-5. After activation, run `make connect` and `make status` from another terminal. Once root works,
-   return to [step 5](#5-keep-access-after-a-reboot).
+5. **Block the Station's direct internet after the download finishes, if your network allows it.**
+   Even when the proxy returns `{"hasUpdate":false}`, a freshly recovered Station with direct
+   internet can auto-update to a newer incompatible build within about 90 seconds. Once the ~65 MB
+   download stops, block forwarded internet for only the Station while keeping its LAN access to the
+   computer's proxy and DNS (and keeping internet on the computer). The Station can still fetch
+   `/get_sync_info` through the proxy, open ADB, and finish `make install && make reboot`. Restore
+   its internet only after rebooting and confirming `OTA disabled in launcher configuration` and
+   `Updater in this boot: not observed` in `make status`.
+6. After activation, run `make connect` and `make status` from another terminal without rebooting
+   first. Once root works, immediately continue with [step 5](#5-keep-access-after-a-reboot).
 
 `make offer` creates `private/offer_receipt.json`, bound to the Station IP, `device_id`, platform,
-and manifest. Only `OFFER_UPDATE=1` uses it. A valid update check consumes it **before delivery**,
-even when the installed version is equal or newer. Delivery does not prove installation.
+and manifest. Only `OFFER_UPDATE=1` uses it. While the selected Station reports an older firmware
+version (such as a factory recovery image), the proxy repeats the same manifest across its
+pre-binding, download, and pre-install checks. Once the Station reports the target version or newer
+(or if the first check includes no version), the receipt is marked `spent` and later checks receive
+`{"hasUpdate":false}`. Delivery does not prove installation.
 
 <details>
 <summary>Retry a failed offer or change its settings</summary>
@@ -412,9 +429,10 @@ with updates blocked, read [factory recovery](#factory-reset-and-firmware-recove
 
 If `/get_sync_info` returns `200` but the configuration message above is missing, recheck
 `STATION_DEVICE_ID` and `STATION_PLATFORM` in `config.mk`. Use the full Quasar `device_id`, not the
-web app's UUID. If you use a firmware offer, follow
-[its retry procedure](#offer-the-tested-firmware-once). Otherwise, restart the proxy, then restart
-the Station.
+web app's UUID. If a freshly recovered Station was rebooted before installing the ADB guard, it may
+not request `/get_sync_info` again and may require another factory reset. If you use a firmware
+offer, follow [its retry procedure](#offer-the-tested-firmware-once). Otherwise, restart the proxy,
+then restart the Station.
 
 </details>
 
@@ -427,6 +445,22 @@ For another service on ports 80 or 443, identify that service before stopping it
 Station-facing ports without also routing its traffic to them. For `command not found`, return to
 [computer setup](#2-prepare-the-computer). Open a new terminal after installing Homebrew or uv and
 follow the installer's PATH instructions.
+
+</details>
+
+<details>
+<summary>The installer reports a temporary directory or mount error</summary>
+
+The installer creates missing `/data/local` and `/data/local/tmp` directories automatically when
+`/data` is a regular directory. If staging still fails, check `Staging directory /data/local/tmp` in
+`make status`: the installer refuses symlinks or non-directory entries and stops before changing
+system files.
+
+If the final `mount -o remount,ro /` reports `Device or resource busy` after a verified, synced
+write, the installer retries briefly and then warns that `/` stayed read-write so
+`make install && make reboot` can finish. Rebooting returns `/` to `read-only`. For any other mount
+error, run `make status` before retrying: `ADB` and `OTA` show the saved files, and
+`Root filesystem` shows `read-only`, `read-write`, or `unknown`.
 
 </details>
 

@@ -1,4 +1,4 @@
-"""Offer a station firmware manifest once through the normal updater."""
+"""Offer a station firmware manifest until the target version is reached."""
 
 import argparse
 import fcntl
@@ -16,7 +16,7 @@ NO_UPDATE = b'{"hasUpdate":false}'
 
 def version_parts(value):
     factory = re.fullmatch(
-        r"([0-9]{1,12}(?:\.[0-9]{1,12}){5})\.factory-[0-9]{1,3}\.FACTORY\.factory", value
+        r"([0-9]{1,12}(?:\.[0-9]{1,12}){5})\.factory-[0-9]{1,3}(?:\.FACTORY\.factory)?", value
     )
     if factory:
         return (*map(int, factory[1].split(".")), 0)
@@ -92,6 +92,7 @@ class FirmwareOffer:
         self.content = Path(manifest).read_bytes()
         payload = validate_manifest(self.content, platform)
         self.version = payload["version"]
+        self.target_version = version_parts(self.version)
         self.path = Path(receipt)
         self.binding = {
             "target": target,
@@ -99,6 +100,24 @@ class FirmwareOffer:
             "platform": platform,
             "manifest": payload,
         }
+
+    def _decide(self, phase, observed):
+        if phase == "spent":
+            decision = (NO_UPDATE, "already_spent", None)
+        elif phase == "offering":
+            if observed is None:
+                decision = (NO_UPDATE, "missing_version", None)
+            elif observed < self.target_version:
+                decision = (self.content, "offer_repeated", None)
+            else:
+                decision = (NO_UPDATE, "target_reached", "spent")
+        elif observed is None:
+            decision = (self.content, "offer_reserved", "spent")
+        elif observed < self.target_version:
+            decision = (self.content, "offer_reserved", "offering")
+        else:
+            decision = (NO_UPDATE, "already_current_or_newer", "spent")
+        return decision
 
     def check(self, version):
         try:
@@ -113,16 +132,16 @@ class FirmwareOffer:
                 if (
                     not isinstance(receipt, dict)
                     or receipt.get("binding") != self.binding
-                    or receipt.get("phase") not in ("armed", "spent")
+                    or receipt.get("phase") not in ("armed", "offering", "spent")
                 ):
                     return NO_UPDATE, "invalid_receipt"
-                if receipt["phase"] == "spent":
-                    return NO_UPDATE, "already_spent"
-                offered = observed is None or observed < version_parts(self.version)
-                reason = "offer_reserved" if offered else "already_current_or_newer"
-                receipt.update(phase="spent", reason=reason, at=datetime.now(UTC).isoformat())
-                write_receipt(self.path, receipt)
-                return (self.content if offered else NO_UPDATE), reason
+                content, reason, next_phase = self._decide(receipt["phase"], observed)
+                if next_phase is not None:
+                    receipt.update(
+                        phase=next_phase, reason=reason, at=datetime.now(UTC).isoformat()
+                    )
+                    write_receipt(self.path, receipt)
+                return content, reason
         except (OSError, ValueError, TypeError):
             return NO_UPDATE, "receipt_unavailable"
 

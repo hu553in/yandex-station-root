@@ -89,6 +89,7 @@ paths = [
   "firmware_offer.py",
   "issue_certificate.py",
   "persistence.py",
+  "test_firmware_offer.py",
   "test_persistence.py",
 ]
 min_confidence = 100
