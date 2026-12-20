@@ -4,21 +4,15 @@ version = "0.1.0"
 description = "Host tools for enabling root ADB and managing supported Yandex Stations."
 authors = [{ name = "Ruslan Khasanshin" }]
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.13.0"
-dependencies = ["cryptography>=50.0.2", "dnslib>=0.9.26", "dnspython>=2.9.2", "mitmproxy>=12.3.1"]
+dependencies = ["cryptography>=50.0.2", "dnslib>=0.9.26", "dnspython>=2.9.2", "mitmproxy>=12.3.2"]
 
 [project.urls]
 Repository = "https://github.com/hu553in/yandex-station-root"
 
 [dependency-groups]
-dev = [
-  "bandit>=1.9.4",
-  "deptry>=0.25.1",
-  "pysentry-rs>=0.5.0",
-  "ruff>=0.17.6",
-  "ty>=0.0.107",
-  "vulture>=2.16",
-]
+dev = ["deptry>=0.25.1", "ruff>=0.17.7", "ty>=1.4.0"]
 
 [tool.uv]
 package = false
@@ -45,6 +39,7 @@ select = [
   "PERF",
   "W",
   "PGH004",
+  "S",
   "T10",
 ]
 
@@ -66,11 +61,6 @@ fail_on = "low"
 [tool.pysentry.sources]
 enabled = ["pypa", "pypi", "osv"]
 
-[tool.pysentry.ignore]
-# The mitmdump proxy does not use Tornado's HTTP server, client, or RedirectHandler.
-# Reassess before adding mitmweb or Tornado addons. Remove once mitmproxy allows Tornado 6.6.1+.
-ids = ["GHSA-pcg2-g6cj-q92c", "GHSA-r4j5-9xpp-3985", "GHSA-pw9p-v7r6-gx4p", "GHSA-5cjw-f85j-cv6r"]
-
 [tool.deptry]
 known_first_party = [
   "check_source",
@@ -80,17 +70,3 @@ known_first_party = [
   "issue_certificate",
   "persistence",
 ]
-
-[tool.vulture]
-paths = [
-  "check_source.py",
-  "config_proxy.py",
-  "dns_proxy.py",
-  "firmware_offer.py",
-  "issue_certificate.py",
-  "persistence.py",
-  "test_firmware_offer.py",
-  "test_persistence.py",
-]
-min_confidence = 100
-sort_by_size = true

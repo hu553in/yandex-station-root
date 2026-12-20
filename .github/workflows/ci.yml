@@ -13,6 +13,22 @@ concurrency:
 
 jobs:
   check:
+    runs-on: ubuntu-latest
     permissions:
       contents: read
-    uses: hu553in/repo-ops/.github/workflows/check-python.yml@main
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+      - uses: hu553in/repo-ops/.github/actions/setup-tools@main
+        with:
+          lefthook: 'true'
+      - run: make install-deps
+      - run: make check

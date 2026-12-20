@@ -16,8 +16,6 @@ OFFER_UPDATE ?= 0
 
 -include config.mk
 
-ACTIONLINT := bunx --minimum-release-age 259200 github-actionlint
-
 VENV := .venv/bin
 HOSTS := quasar.yandex.net quasar.yandex.ru scbh.yandex.net
 SOURCE_IP_RE = $(subst .,\.,$(STATION_IP))
@@ -48,10 +46,17 @@ help:
 	  'restore-adb             Restore the native ADB script, keeping activation markers' \
 	  'restore-updates         Restore the native OTA launcher task' \
 	  'reboot                  Reboot the selected Station' \
+	  'check-station           Validate STATION_IP in config.mk' \
+	  'check-device-config     Validate Station and proxy settings in config.mk' \
 	  'check-source            Check source syntax, embedded shell and firmware manifest' \
 	  'test                    Run host tests without contacting a Station' \
 	  'lint                    Check formatting and Python lint' \
 	  'lint-fix                Apply supported formatting and lint fixes' \
+	  'check-types             Run Python static type checks' \
+	  'check-deps              Check Python dependency usage' \
+	  'check-vulns             Run Python vulnerability checks' \
+	  'check-static            Run fast offline developer checks without contacting a Station' \
+	  'check-static-fix        Apply supported fixes, then run fast offline checks' \
 	  'check                   Run all developer checks without contacting a Station' \
 	  'check-fix               Apply supported fixes, then run all checks' \
 	  'clean                   Remove the virtual environment and Python caches'
@@ -76,10 +81,6 @@ lint-fix:
 	$(UV) run --locked ruff check --fix
 	$(UV) run --locked ruff format
 
-.PHONY: check-hooks
-check-hooks:
-	bunx --minimum-release-age 259200 lefthook validate
-
 .PHONY: check-types
 check-types:
 	$(UV) run --locked ty check .
@@ -90,27 +91,15 @@ check-deps:
 
 .PHONY: check-vulns
 check-vulns:
-	$(UV) run --locked pysentry-rs .
-
-.PHONY: check-unused
-check-unused:
-	$(UV) run --locked vulture
-
-.PHONY: check-security
-check-security:
-	git ls-files --cached --others --exclude-standard -z -- '*.py' | xargs -0 $(UV) run --locked bandit -c pyproject.toml
-
-.PHONY: check-workflows
-check-workflows:
-	$(ACTIONLINT)
+	$(UV) tool run --python '>=3.13,<3.15' --exclude-newer 3d --no-build 'pysentry-rs>=0.5.0' .
 
 .PHONY: check-station
 check-station: install-runtime-deps
 	@test -n "$(STATION_IP)" || { echo 'Set STATION_IP in config.mk. Start with config.example.mk.' >&2; exit 1; }
 	@$(VENV)/python -c 'import argparse, ipaddress; p = argparse.ArgumentParser(); p.add_argument("STATION_IP", type=ipaddress.IPv4Address); p.parse_args()' "$(STATION_IP)"
 
-.PHONY: check-config
-check-config: check-station
+.PHONY: check-device-config
+check-device-config: check-station
 	@test -n "$(PROXY_IP)" || { echo 'Set PROXY_IP in config.mk to the computer LAN address.' >&2; exit 1; }
 	@case "$(STATION_DEVICE_ID)" in ''|YOUR_STATION_DEVICE_ID) echo 'Set STATION_DEVICE_ID in config.mk to the Station device_id.' >&2; exit 1 ;; esac
 	@test -n "$(STATION_PLATFORM)" || { echo 'Set STATION_PLATFORM in config.mk to the Quasar platform.' >&2; exit 1; }
@@ -121,13 +110,13 @@ cert: install-runtime-deps
 	$(VENV)/python issue_certificate.py
 
 .PHONY: offer
-offer: install-runtime-deps check-config
+offer: install-runtime-deps check-device-config
 	$(VENV)/python firmware_offer.py --manifest firmware/update_manifest.json \
 	  --receipt private/offer_receipt.json --target "$(STATION_IP)" \
 	  --device-id "$(STATION_DEVICE_ID)" --platform "$(STATION_PLATFORM)"
 
 .PHONY: proxy
-proxy: cert check-config
+proxy: cert check-device-config
 	$(SUDO) $(VENV)/mitmdump \
 	  --set 'confdir=$(CURDIR)/private/mitmproxy' \
 	  --listen-host "$(LISTEN_HOST)" \
@@ -144,7 +133,7 @@ proxy: cert check-config
 	  --set 'station_state=$(CURDIR)/private/enable_state.json' $(OFFER_OPTIONS)
 
 .PHONY: dns
-dns: install-runtime-deps check-config
+dns: install-runtime-deps check-device-config
 	$(SUDO) env STATION_DNS_DOH="$(DNS_DOH)" $(VENV)/python dns_proxy.py \
 	  --address "$(LISTEN_HOST)" --port "$(DNS_PORT)" --tcp --upstream "$(DNS_UPSTREAM)" \
 	  $(foreach host,$(HOSTS),--intercept '$(host). 5 IN A $(PROXY_IP)') \
@@ -175,8 +164,17 @@ check-source:
 test:
 	PYTHONDONTWRITEBYTECODE=1 $(UV) run --locked --no-dev python -m unittest discover -p 'test_*.py'
 
+.PHONY: check-static
+check-static: lint check-types check-deps check-source
+	lefthook validate
+	actionlint
+
+.PHONY: check-static-fix
+check-static-fix: lint-fix
+	$(MAKE) check-static
+
 .PHONY: check
-check: lint check-hooks check-types check-deps check-vulns check-unused check-security check-source test check-workflows
+check: check-static check-vulns test
 
 .PHONY: check-fix
 check-fix: lint-fix

@@ -1,7 +1,7 @@
 import os
 import shlex
 import stat
-import subprocess  # nosec B404 # explicit local argv, no host shell
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -51,8 +51,8 @@ class StatusPathsTest(unittest.TestCase):
                     script = persistence.STATUS_PATHS_PROBE.replace(
                         "staging_root=/data", "staging_root=" + shlex.quote(str(data))
                     ).replace("quasar_data=/data/quasar", "quasar_data=" + shlex.quote(str(root)))
-                    result = subprocess.run(  # nosec B603 B607 # local staging fixture through sh
-                        ["sh"], input=script, capture_output=True, text=True, check=True
+                    result = subprocess.run(
+                        ["/bin/sh"], input=script, capture_output=True, text=True, check=True
                     )
                     self.assertEqual(
                         result.stdout.splitlines(),
@@ -72,8 +72,8 @@ class PrepareStagingTest(unittest.TestCase):
         script = persistence.PREPARE_STAGING.replace(
             "expected_uid=0", f"expected_uid={uid}"
         ).replace("staging_root=/data", "staging_root=" + shlex.quote(str(data_path)))
-        return subprocess.run(  # nosec B603 B607 # local staging fixture through sh
-            ["sh"], input=script, capture_output=True, text=True, check=False
+        return subprocess.run(
+            ["/bin/sh"], input=script, capture_output=True, text=True, check=False
         )
 
     def test_creates_missing_staging_directories_and_reuses_existing(self):
@@ -172,8 +172,11 @@ class RootMountStatusTest(unittest.TestCase):
                 with self.subTest(content=content):
                     mounts.write_text(content)
                     command = f"{persistence.ROOT_MOUNT_OPTIONS_AWK} {shlex.quote(str(mounts))}"
-                    result = subprocess.run(  # nosec B603 B607 # local mounts fixture through sh
-                        ["sh", "-c", command], capture_output=True, text=True, check=True
+                    result = subprocess.run(  # noqa: S603 - local mounts fixture through sh
+                        ["sh", "-c", command],  # noqa: S607 - local mounts fixture through sh
+                        capture_output=True,
+                        text=True,
+                        check=True,
                     )
                     self.assertEqual(result.stdout.splitlines(), expected)
 
@@ -236,8 +239,8 @@ class ApplyScriptTest(unittest.TestCase):
             env = dict(os.environ)
             env["PATH"] = f"{bin_dir}:{env.get('PATH', '')}"
             env["STATE_DIR"] = str(root)
-            result = subprocess.run(  # nosec B603 B607 # local synthetic apply fixture through sh
-                ["sh"], input=script, capture_output=True, text=True, env=env, check=False
+            result = subprocess.run(
+                ["/bin/sh"], input=script, capture_output=True, text=True, env=env, check=False
             )
             return {
                 "result": result,
@@ -449,14 +452,14 @@ class UpdaterStatusTest(unittest.TestCase):
             script = persistence.UPDATER_PROBE.replace(
                 "proc=/proc", "proc=" + shlex.quote(name)
             ).replace(persistence.Q + "/maind", shlex.quote(str(executable)))
-            result = subprocess.run(  # nosec B603 B607 # local synthetic proc fixture through sh
-                ["sh"], input=script, capture_output=True, text=True, check=True
+            result = subprocess.run(
+                ["/bin/sh"], input=script, capture_output=True, text=True, check=True
             )
             self.assertEqual(result.stdout, "pid 101\n")
 
             (root / "101" / "cmdline").unlink()
-            result = subprocess.run(  # nosec B603 B607 # local synthetic proc fixture through sh
-                ["sh"], input=script, capture_output=True, text=True, check=True
+            result = subprocess.run(
+                ["/bin/sh"], input=script, capture_output=True, text=True, check=True
             )
             self.assertEqual(result.stdout, "unknown\n")
 

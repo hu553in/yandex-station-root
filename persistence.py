@@ -5,7 +5,7 @@ import copy
 import json
 import re
 import shlex
-import subprocess  # nosec B404 # explicit local argv, no host shell
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -280,7 +280,7 @@ done
 
 
 def adb_run(adb, serial, *args):
-    result = subprocess.run(  # nosec B603 # explicitly selected ADB argv, no host shell
+    result = subprocess.run(  # noqa: S603 - explicitly selected ADB argv, no host shell
         [adb, "-s", serial, *args], capture_output=True, timeout=60, check=False
     )
     if result.returncode:

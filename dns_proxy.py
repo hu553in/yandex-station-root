@@ -21,7 +21,7 @@ def send_over_https(self, dest, port=53, tcp=False, timeout=None, ipv6=False):  
         headers={"Content-Type": "application/dns-message", "Accept": "application/dns-message"},
     )
     try:
-        with urlopen(request, timeout=timeout or 5) as response:  # nosec B310 # fixed HTTPS DNS endpoint
+        with urlopen(request, timeout=timeout or 5) as response:  # noqa: S310 - fixed HTTPS DNS endpoint
             content = response.read(65536)
         if len(content) > 65535:
             raise ValueError("Oversized DNS response")

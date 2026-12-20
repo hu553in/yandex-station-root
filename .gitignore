@@ -10,7 +10,7 @@ Thumbs.db
 .venv/
 .ruff_cache/
 __pycache__/
-*.pyc
+*.py[cod]
 
 /config.mk
 /private/

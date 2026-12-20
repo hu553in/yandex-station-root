@@ -18,10 +18,10 @@ firmware research.
 - **Community reports.** Read or share results from this tool in
   [Root compatibility reports](https://github.com/hu553in/yandex-station-root/issues/10).
 
-[Before you start](#1-check-the-station-and-network) · [Computer setup](#2-prepare-the-computer) ·
-[Device settings](#3-save-the-device-settings) · [Get root](#4-enable-and-check-adb) ·
-[Keep access](#5-keep-access-after-a-reboot) · [Recovery](#factory-reset-and-firmware-recovery) ·
-[Troubleshooting](#troubleshooting) · [Commands](#other-commands)
+[Before you start](#1-check-the-station-and-network) | [Computer setup](#2-prepare-the-computer) |
+[Device settings](#3-save-the-device-settings) | [Get root](#4-enable-and-check-adb) |
+[Keep access](#5-keep-access-after-a-reboot) | [Recovery](#factory-reset-and-firmware-recovery) |
+[Troubleshooting](#troubleshooting) | [Commands](#other-commands)
 
 ## 1. Check the Station and network
 
@@ -68,14 +68,14 @@ fails, fix that error before continuing. Skip the tool installation if those too
 
 Install [Homebrew](https://brew.sh/) if `brew --version` does not work:
 
-```sh
+```bash
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 ```
 
 Follow the installer's **Next steps** to add `brew` to your shell. Accept the Command Line Tools
 installation if prompted. Open a new terminal, then run:
 
-```sh
+```bash
 brew install uv
 brew install --cask android-platform-tools
 ```
@@ -85,7 +85,7 @@ brew install --cask android-platform-tools
 <details>
 <summary>Ubuntu 24.04 or newer: install the tools</summary>
 
-```sh
+```bash
 sudo apt-get update
 sudo apt-get install -y git make curl ca-certificates adb nano
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -101,7 +101,7 @@ Windows setup is not covered here.
 
 Download the project:
 
-```sh
+```bash
 mkdir -p ~/Projects
 cd ~/Projects
 git clone https://github.com/hu553in/yandex-station-root.git
@@ -116,7 +116,7 @@ do not need to install Python packages globally.
 
 Run all remaining `make` commands from this folder. In a new terminal, return with:
 
-```sh
+```bash
 cd ~/Projects/yandex-station-root
 ```
 
@@ -132,7 +132,7 @@ again during [factory recovery](#factory-reset-and-firmware-recovery).
 
 Create the local settings file once:
 
-```sh
+```bash
 if [ ! -e config.mk ] && [ ! -L config.mk ]; then cp config.example.mk config.mk; fi
 nano config.mk
 ```
@@ -162,7 +162,7 @@ In nano, press **Ctrl+O**, **Enter**, then **Ctrl+X** to save and exit. Do not o
 
 In the project terminal, run:
 
-```sh
+```bash
 make proxy
 ```
 
@@ -184,7 +184,7 @@ Choose the method your router supports:
 Open a second terminal. Replace `192.168.1.10` below with the computer's `PROXY_IP` from
 `config.mk`:
 
-```sh
+```bash
 cd ~/Projects/yandex-station-root
 make dns LISTEN_HOST=192.168.1.10
 ```
@@ -223,7 +223,7 @@ disable the router's global DNS rebinding protection.
 For a configured Station, unplug and reconnect its power. Keep the proxy and optional DNS helper
 running while the Station starts. Wait for startup to finish, then run in another terminal:
 
-```sh
+```bash
 cd ~/Projects/yandex-station-root
 make connect
 make status
@@ -243,7 +243,7 @@ the [recovery path](#factory-reset-and-firmware-recovery).
 
 With root ADB verified, install the guard **before rebooting the Station**:
 
-```sh
+```bash
 make install && make reboot
 ```
 
@@ -252,7 +252,7 @@ request and can require another reset.
 
 Wait for the Station to finish starting, then run:
 
-```sh
+```bash
 make status
 ```
 
@@ -318,7 +318,7 @@ not need to download a ZIP for this procedure.
    continuing. If you use the DNS helper, leave it running in its terminal.
 2. In the project terminal, run:
 
-   ```sh
+   ```bash
    make offer && make proxy OFFER_UPDATE=1
    ```
 
@@ -354,7 +354,7 @@ pre-binding, download, and pre-install checks. Once the Station reports the targ
    `config.mk` and the current device information.
 3. If you intend another attempt, archive the receipt:
 
-   ```sh
+   ```bash
    mv -i private/offer_receipt.json private/offer_receipt.previous.json
    ```
 
@@ -471,7 +471,7 @@ Confirm that no installer is running and inspect the current state with `make st
 backups or unrelated edits, keep the files and investigate instead of bypassing the check. If only
 an empty stale lock remains, replace the example IP with `STATION_IP`, then run:
 
-```sh
+```bash
 adb -s 192.168.1.50:5555 shell rmdir /data/local/tmp/station-root.lock
 ```
 
@@ -479,46 +479,33 @@ Retry the interrupted command only after checking the previous outcome. Keep the
 
 </details>
 
-## Developer checks
+## Development
 
-Normal setup needs only `make check-source test`. For the complete developer checks, also install
-[Bun](https://bun.sh/docs/installation). Some developer dependencies build Rust extensions when a
-Python wheel is unavailable. Install [Rust](https://rustup.rs/) if uv reports a missing Rust
-compiler. Normal Station commands do not install developer tools. Run:
+Requires Make, Bun, `lefthook`, `actionlint`, and `cog`.
 
-```sh
+```bash
+make install-deps
+lefthook install
 make check
 ```
 
-This checks formatting, Ruff, types, dependencies, known vulnerabilities, unused code, Bandit,
-embedded shell, the firmware manifest, host tests, and GitHub Actions. It does not contact a Station
-or modify router settings. `make lint-fix` applies supported formatting fixes; `make check-fix`
-applies them and then repeats all checks.
-
-Dependencies are declared in `pyproject.toml` and locked by uv. mitmproxy currently accepts Tornado
-up to 6.5.10. The [audit exceptions](pyproject.toml) cover four advisories for Tornado HTTP
-components that the project's `mitmdump` proxy does not use. Remove them when the lock file can move
-to Tornado 6.6.1 or later.
-
-To enable the project checks and Conventional Commit hooks, run once per clone:
-
-```sh
-bunx lefthook install
-```
+Run `make check-fix` to apply supported fixes before the full check, or `make check-static`
+(`make check-static-fix`) for offline static checks.
 
 ## Other commands
 
-| Command                  | Action                                                                                                   |
-| ------------------------ | -------------------------------------------------------------------------------------------------------- |
-| `make help`              | List all commands.                                                                                       |
-| `make status`            | Inspect root access, firmware, the ADB guard, update launcher settings, and the current updater process. |
-| `make check-source test` | Check source syntax, the local manifest and host tests without contacting a Station.                     |
-| `make clean`             | Remove `.venv` and Python caches. Keep settings and private files.                                       |
+| Command                    | Action                                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `make help`                | List all commands.                                                                                       |
+| `make status`              | Inspect root access, firmware, the ADB guard, update launcher settings, and the current updater process. |
+| `make check-device-config` | Validate Station and proxy settings in `config.mk`.                                                      |
+| `make check-source test`   | Check source syntax, the local manifest and host tests without contacting a Station.                     |
+| `make clean`               | Remove `.venv` and Python caches. Keep settings and private files.                                       |
 
 <details>
 <summary>Restore the original ADB script and automatic updates</summary>
 
-```sh
+```bash
 make restore-updates && make restore-adb && make reboot
 ```
 
@@ -542,3 +529,7 @@ restoring the ADB script. A later cloud configuration can deactivate ADB again.
   the configuration body.
 
 </details>
+
+## License
+
+[MIT](LICENSE)

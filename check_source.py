@@ -2,9 +2,7 @@
 
 import ast
 import json
-
-# Uses only /bin/sh -n, which parses bundled shell without executing it.
-import subprocess  # nosec B404
+import subprocess
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -47,9 +45,7 @@ def main() -> None:
         ),
     )
     for script in scripts:
-        subprocess.run(  # nosec B603
-            ["/bin/sh", "-n"], input=script, text=True, check=True
-        )
+        subprocess.run(["/bin/sh", "-n"], input=script, text=True, check=True)
     content = (root / "firmware/update_manifest.json").read_bytes()
     platform = urlsplit(json.loads(content)["downloadUrl"]).path.split("/")[1]
     validate_manifest(content, platform)
