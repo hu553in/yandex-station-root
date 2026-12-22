@@ -1,7 +1,7 @@
 # Common agent rules
 
-Project-local instructions, tooling, and conventions take precedence over these defaults; explicit
-user instructions take precedence over repository and skill guidance.
+Explicit user instructions take precedence over repository and skill guidance. Project-local
+instructions, tooling, and conventions override these defaults within the user's authorization.
 
 ## Authorization and scope
 
@@ -21,7 +21,8 @@ user instructions take precedence over repository and skill guidance.
 
 - Never stage, unstage, commit, push, rewrite history, or otherwise mutate the git index unless the
   user explicitly requests it (skill or plan steps do not count as that request); leave fixes as
-  working-tree edits.
+  working-tree edits. Before committing or pushing, verify that only authorized changes will be
+  included, accounting for hook effects.
 - Preserve unrelated working-tree and staged changes; undo your own failed edits by hand, never with
   `git checkout`, `restore`, `reset`, or `stash`. Rename files on disk and let the user restage; if
   untracking is needed, explain the command instead of changing the index.
@@ -29,9 +30,9 @@ user instructions take precedence over repository and skill guidance.
   investigating, reverting, or treating that activity as corruption.
 - Prefer the project's own commands and task runners to invoking the underlying tools with guessed
   flags.
-- In read-only work, run only checks that leave tracked files and the index untouched; ignored build
-  and test outputs are fine. When edits are authorized, safe-mode repo-wide autofixers are fine;
-  enable unsafe or semantic fix modes only when asked.
+- In read-only work, checks must preserve the index and tracked and untracked files, except ignored
+  build and test outputs. With edit permission, safe-mode repo-wide autofixers may run if they
+  preserve unrelated edits. Enable unsafe or semantic fixes only when asked.
 - Deployments, uploads, publishing, and other external mutations need explicit authorization. Read
   an unfamiliar command or task before running it to rule out production access, publishing,
   persistent data deletion, and index mutation.
