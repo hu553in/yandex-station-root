@@ -1,0 +1,32 @@
+name: Feature request
+description: Propose a focused change before you open a pull request.
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: Describe the gap or failure in a few sentences.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Smallest change that would help
+      description:
+        Describe the smallest change that solves the problem without breaking Mini 2 support.
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device model and firmware
+      description:
+        Include the sticker model code and full firmware version if the request depends on a
+        specific Station model or build.
+      placeholder: YNDX-00020, 0.369.1.46.4778262943.20261013.299
+    validations:
+      required: false

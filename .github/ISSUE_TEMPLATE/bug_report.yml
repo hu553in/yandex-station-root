@@ -1,0 +1,75 @@
+name: Bug report
+description: Report a defect in the scripts, proxy, DNS helper, or setup guide.
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Do not report security vulnerabilities here. Use [GitHub Security
+        Advisories](https://github.com/hu553in/yandex-station-root/security/advisories/new) instead.
+
+  - type: input
+    id: model
+    attributes:
+      label: Model code from the sticker
+      description: >-
+        Read the model code on the base of the Station. Write Unknown or Not applicable for
+        host-only tool or documentation bugs.
+      placeholder: YNDX-00020
+    validations:
+      required: true
+
+  - type: input
+    id: firmware
+    attributes:
+      label: Full firmware version
+      description: >-
+        Record the full firmware version from Дом с Алисой, plus the new version if it changed
+        during setup. Write Unknown or Not applicable for host-only bugs.
+      placeholder: 0.369.1.46.4778262943.20261013.299
+    validations:
+      required: true
+
+  - type: input
+    id: commit
+    attributes:
+      label: Project commit
+      description: Paste the output of `git rev-parse --short HEAD` from your local checkout.
+      placeholder: a1b2c3d
+    validations:
+      required: false
+
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened and where it stopped
+      description: >-
+        Name the step, the Make target you ran (not the expanded command line), and the error or
+        unexpected result. Include your host OS for local tool or check failures.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant lines from make status and proxy logs
+      description: >-
+        Paste only the relevant diagnostic lines and errors. Remove expanded Make commands, local
+        paths, local IPs, your real `device_id`, `config.mk`, and `private/` contents before you
+        post.
+      render: text
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I checked the Troubleshooting section in README.md.
+          required: true
+        - label: >-
+            I removed `config.mk`, `private/` contents, local paths, local IPs, my real `device_id`,
+            and secrets from this report.
+          required: true

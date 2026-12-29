@@ -481,7 +481,10 @@ Retry the interrupted command only after checking the previous outcome. Keep the
 
 ## Development
 
-Requires Make, Bun, `lefthook`, `actionlint`, and `cog`.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open an issue or pull request.
+
+Requires `uv` from step 2, Make, Bun, `lefthook`, and `actionlint` (plus `cog` for the optional
+commit-msg hook).
 
 ```bash
 make install-deps

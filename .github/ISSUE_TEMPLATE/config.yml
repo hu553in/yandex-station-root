@@ -1,0 +1,15 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability report
+    url: https://github.com/hu553in/yandex-station-root/security/advisories/new
+    about: Report a security vulnerability privately instead of opening a public issue.
+  - name: Compatibility report
+    url: https://github.com/hu553in/yandex-station-root/issues/10
+    about:
+      'Share or read root compatibility results for any Station model or firmware in issue #10.'
+  - name: ChatGPT Voice issues
+    url: https://github.com/hu553in/yandex-station-chatgpt-voice/issues/new/choose
+    about: Report problems or request features for ChatGPT Voice on Yandex Station.
+  - name: Other models or firmware on HackAlice
+    url: https://hackalice.me/devices/
+    about: Check the HackAlice device catalog for other Station models and firmware builds.
