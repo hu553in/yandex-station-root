@@ -5,7 +5,7 @@
 The verified working setup is a Station Mini 2 (`YNDX-00020`) with firmware
 `0.369.1.46.4778262943.20261013.299`.
 
-Issues in English or Russian are welcome. Route hardware topics by purpose:
+Use English for issues, pull requests, and documentation. Route hardware topics by purpose:
 
 - Share root compatibility results for any model or firmware in
   [Root compatibility reports, issue #10](https://github.com/hu553in/yandex-station-root/issues/10).
