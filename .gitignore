@@ -4,12 +4,13 @@ Thumbs.db
 .env*
 !.env.example
 !.env.example.*
+.venv/
+.ruff_cache/
 .vscode/
 .idea/
 *.iml
-.venv/
-.ruff_cache/
 __pycache__/
+
 *.py[cod]
 
 /config.mk

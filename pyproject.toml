@@ -6,13 +6,14 @@ authors = [{ name = "Ruslan Khasanshin" }]
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.13.0"
+
 dependencies = ["cryptography>=50.0.2", "dnslib>=0.9.26", "dnspython>=2.9.2", "mitmproxy>=12.3.2"]
 
 [project.urls]
 Repository = "https://github.com/hu553in/yandex-station-root"
 
 [dependency-groups]
-dev = ["deptry>=0.25.1", "ruff>=0.17.7", "ty>=1.4.0"]
+dev = ["deptry>=0.25.1", "ruff>=0.17.8", "ty>=1.5.0"]
 
 [tool.uv]
 package = false

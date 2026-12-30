@@ -479,22 +479,6 @@ Retry the interrupted command only after checking the previous outcome. Keep the
 
 </details>
 
-## Development
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open an issue or pull request.
-
-Requires `uv` from step 2, Make, Bun, `lefthook`, and `actionlint` (plus `cog` for the optional
-commit-msg hook).
-
-```bash
-make install-deps
-lefthook install
-make check
-```
-
-Run `make check-fix` to apply supported fixes before the full check, or `make check-static`
-(`make check-static-fix`) for offline static checks.
-
 ## Other commands
 
 | Command                    | Action                                                                                                   |
@@ -532,6 +516,22 @@ restoring the ADB script. A later cloud configuration can deactivate ADB again.
   the configuration body.
 
 </details>
+
+## Development
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open an issue or pull request.
+
+Requires `uv` from step 2, Make, Bun, `lefthook`, and `actionlint` (plus `cog` for the optional
+commit-msg hook).
+
+```bash
+make install-deps
+lefthook install
+make check
+```
+
+Run `make check-fix` to apply supported fixes before the full check. For static checks only, use
+`make check-static` or `make check-static-fix`.
 
 ## License
 

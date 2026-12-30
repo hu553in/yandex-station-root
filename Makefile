@@ -55,8 +55,8 @@ help:
 	  'check-types             Run Python static type checks' \
 	  'check-deps              Check Python dependency usage' \
 	  'check-vulns             Run Python vulnerability checks' \
-	  'check-static            Run fast offline developer checks without contacting a Station' \
-	  'check-static-fix        Apply supported fixes, then run fast offline checks' \
+	  'check-static            Run fast developer checks without contacting a Station' \
+	  'check-static-fix        Apply supported fixes, then run fast checks' \
 	  'check                   Run all developer checks without contacting a Station' \
 	  'check-fix               Apply supported fixes, then run all checks' \
 	  'clean                   Remove the virtual environment and Python caches'
@@ -91,7 +91,7 @@ check-deps:
 
 .PHONY: check-vulns
 check-vulns:
-	$(UV) tool run --python '>=3.13,<3.15' --exclude-newer 3d --no-build 'pysentry-rs>=0.5.0' .
+	$(UV) tool run --python '>=3.13' --exclude-newer 3d --no-build 'pysentry-rs>=0.5.1' .
 
 .PHONY: check-station
 check-station: install-runtime-deps
