@@ -521,8 +521,8 @@ restoring the ADB script. A later cloud configuration can deactivate ADB again.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open an issue or pull request.
 
-Requires `uv` from step 2, Make, Bun, `lefthook`, and `actionlint` (plus `cog` for the optional
-commit-msg hook).
+Requires `uv` from step 2, Make, Bun, `lefthook`, `actionlint`, and `shellcheck` (plus `cog` for the
+optional commit-msg hook).
 
 ```bash
 make install-deps
