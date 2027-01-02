@@ -2,16 +2,12 @@
 
 ## Scope and hardware
 
-The verified working setup is a Station Mini 2 (`YNDX-00020`) with firmware
-`0.369.1.46.4778262943.20261013.299`.
+The tested hardware and firmware setup is documented at the top of [README.md](README.md).
 
-Use English for issues, pull requests, and documentation. Route hardware topics by purpose:
-
-- Share root compatibility results for any model or firmware in
-  [Root compatibility reports, issue #10](https://github.com/hu553in/yandex-station-root/issues/10).
-- Open a short issue before writing code if you want to propose minimal support for another model or
-  firmware.
-- Keep large or device-specific customizations in a fork.
+Use English for issues, pull requests, and documentation. Share root compatibility results for any
+model or firmware in
+[Root compatibility reports, issue #10](https://github.com/hu553in/yandex-station-root/issues/10).
+Keep large or device-specific customizations in a fork.
 
 ## Before you write code
 
@@ -20,18 +16,15 @@ Small bug fixes and documentation fixes can go straight to a pull request.
 
 ## Pull request bar
 
-Every pull request must meet these requirements:
-
-- Send one focused change per pull request. Do not combine unrelated fixes, features, and refactors.
-- Prefer the simplest clean solution. Keep diffs small and preserve the staging path checks, backup
-  verification, read-only root remount, and blocked updates by default.
-- Isolate any change for another model or firmware so it stays small, leaves the Mini 2 path clean,
-  and has automated coverage in `make check`.
-- AI-assisted code is welcome, and unreviewed or bloated diffs are not. Review the whole diff,
-  simplify it to the smallest clean change, and state what you tested on a physical Station and what
-  remains untested. If you use a coding agent, have it follow [AGENTS.md](AGENTS.md).
-- Pull requests are squash-merged, so use a Conventional Commit pull request title such as
-  `fix: ...` or `docs: ...`.
+- Send one focused, reviewed change per pull request. Keep diffs small and preserve staging path
+  checks, backup verification, read-only root remount, and blocked updates by default.
+- Isolate any change for another model or firmware so it leaves the Mini 2 path clean and has
+  automated coverage in `make check`.
+- AI-assisted code is welcome when reviewed and trimmed to the smallest clean diff. State what you
+  tested on a physical Station and what remains untested. Have coding agents follow
+  [AGENTS.md](AGENTS.md).
+- Pull requests are squash-merged, so use a Conventional Commit title such as `fix: ...` or
+  `docs: ...`.
 
 The maintainer may close pull requests outside project scope and implement a reported finding
 separately with credit.
@@ -50,6 +43,4 @@ the affected staged files.
 
 Do not commit or post `config.mk`, `private/`, local paths, local IPs, or personal device
 identifiers. Never import `certs/issuer.*` into any trust store. Report security vulnerabilities
-privately through
-[GitHub Security Advisories](https://github.com/hu553in/yandex-station-root/security/advisories/new),
-not in public issues.
+privately per [SECURITY.md](SECURITY.md).

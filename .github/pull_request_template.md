@@ -4,8 +4,7 @@
 
 ## Verification
 
-<!-- Record the Station model, firmware, and live checks you ran, or write Not applicable for
-     documentation and host-only changes. List what you did not test. -->
+<!-- Use N/A for host-only or documentation changes. -->
 
 - Station model and firmware tested:
 - Live checks run:
@@ -13,7 +12,6 @@
 
 ## Checklist
 
-- [ ] This pull request makes one focused change.
+- [ ] Focused, reviewed diff trimmed to the smallest clean change.
 - [ ] `make check` passes locally and covers any new code paths.
-- [ ] This diff includes no `config.mk`, `private/` files, personal device IDs, or secrets.
-- [ ] I reviewed the whole diff and trimmed it to the smallest clean change.
+- [ ] No `config.mk`, `private/` files, personal device IDs, or secrets in the diff.

@@ -429,7 +429,7 @@ done
 for f do
     [ -f "$f" ] && [ ! -L "$f" ] && cmp -s "$f" "$stage/$f" || {{ echo 'Native files changed; retry' >&2; exit 1; }}
 done
-"""  # noqa: E501
+"""  # noqa: E501 - embedded Station shell script
     if destination == ADB_SCRIPT:
         script += 'sh -n "$stage/replacement"\n'
     if backup or changed:

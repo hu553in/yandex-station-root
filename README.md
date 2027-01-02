@@ -137,14 +137,7 @@ if [ ! -e config.mk ] && [ ! -L config.mk ]; then cp config.example.mk config.mk
 nano config.mk
 ```
 
-Replace the example values with yours:
-
-```make
-STATION_IP := 192.168.1.50
-STATION_DEVICE_ID := YOUR_STATION_DEVICE_ID
-PROXY_IP := 192.168.1.10
-STATION_PLATFORM := yandexmini_2
-```
+Replace the example values from [config.example.mk](config.example.mk) with yours:
 
 | Setting             | What to enter                                                         |
 | ------------------- | --------------------------------------------------------------------- |
@@ -286,7 +279,7 @@ check that root access still works without the helpers.
   LAN. Do not forward it from the internet. On a shared network, isolate the Station at the router
   and allow management access only from your computer.
 
-**Root setup is complete.** To talk to ChatGPT on the Station, continue with
+To talk to ChatGPT on the Station, continue with
 [ChatGPT Voice for Yandex Station](https://github.com/hu553in/yandex-station-chatgpt-voice).
 
 ## Factory reset and firmware recovery
@@ -424,8 +417,7 @@ DNS redirected it to the proxy.
 `Selected Station configuration prepared with ADB enabled` means the proxy prepared a response. It
 does not prove that the Station received or applied it. Check its current IP, the DNS rules,
 internet access, and proxy logs, then run `make connect` and `make status`. If activation stalled
-with updates blocked, read [factory recovery](#factory-reset-and-firmware-recovery). Do not treat a
-`204` response as proof that port 5555 is listening.
+with updates blocked, read [factory recovery](#factory-reset-and-firmware-recovery).
 
 If `/get_sync_info` returns `200` but the configuration message above is missing, recheck
 `STATION_DEVICE_ID` and `STATION_PLATFORM` in `config.mk`. Use the full Quasar `device_id`, not the
@@ -481,13 +473,8 @@ Retry the interrupted command only after checking the previous outcome. Keep the
 
 ## Other commands
 
-| Command                    | Action                                                                                                   |
-| -------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `make help`                | List all commands.                                                                                       |
-| `make status`              | Inspect root access, firmware, the ADB guard, update launcher settings, and the current updater process. |
-| `make check-device-config` | Validate Station and proxy settings in `config.mk`.                                                      |
-| `make check-source test`   | Check source syntax, the local manifest and host tests without contacting a Station.                     |
-| `make clean`               | Remove `.venv` and Python caches. Keep settings and private files.                                       |
+Run `make help` for all commands. Use `make check-device-config` to validate local settings.
+`make clean` keeps settings and private files.
 
 <details>
 <summary>Restore the original ADB script and automatic updates</summary>
@@ -521,17 +508,17 @@ restoring the ADB script. A later cloud configuration can deactivate ADB again.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open an issue or pull request.
 
-Requires `uv` from step 2, Make, Bun, `lefthook`, `actionlint`, and `shellcheck` (plus `cog` for the
-optional commit-msg hook).
+Requires `uv` from step 2, Make, Bun, `lefthook`, `actionlint`, and `shellcheck`.
 
 ```bash
 make install-deps
-lefthook install
 make check
 ```
 
-Run `make check-fix` to apply supported fixes before the full check. For static checks only, use
-`make check-static` or `make check-static-fix`.
+For a host-only setup check, run `make check-source test`. Use `make check-coverage` for pytest with
+coverage (`make check` includes it). Run `make check-static` to skip vulnerability and coverage
+checks. Append `-fix` to either target to apply fixes first. For optional Git hooks, install
+Cocogitto (`cog`) and run `lefthook install`.
 
 ## License
 

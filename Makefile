@@ -50,6 +50,7 @@ help:
 	  'check-device-config     Validate Station and proxy settings in config.mk' \
 	  'check-source            Check source syntax, embedded shell and firmware manifest' \
 	  'test                    Run host tests without contacting a Station' \
+	  'check-coverage          Run host tests with Python coverage enforcement' \
 	  'lint                    Check formatting and Python lint' \
 	  'lint-fix                Apply supported formatting and lint fixes' \
 	  'check-types             Run Python static type checks' \
@@ -91,7 +92,7 @@ check-deps:
 
 .PHONY: check-vulns
 check-vulns:
-	$(UV) tool run --python '>=3.13' --exclude-newer 3d --no-build 'pysentry-rs>=0.5.1' .
+	$(UV) run --locked pysentry-rs .
 
 .PHONY: check-station
 check-station: install-runtime-deps
@@ -158,11 +159,15 @@ reboot: connect
 
 .PHONY: check-source
 check-source:
-	$(UV) run --no-project python check_source.py
+	$(UV) run --no-sync python check_source.py
 
 .PHONY: test
 test:
 	PYTHONDONTWRITEBYTECODE=1 $(UV) run --locked --no-dev python -m unittest discover -p 'test_*.py'
+
+.PHONY: check-coverage
+check-coverage:
+	$(UV) run --locked pytest
 
 .PHONY: check-static
 check-static: lint check-types check-deps check-source
@@ -174,7 +179,7 @@ check-static-fix: lint-fix
 	$(MAKE) check-static
 
 .PHONY: check
-check: check-static check-vulns test
+check: check-static check-vulns check-coverage
 
 .PHONY: check-fix
 check-fix: lint-fix
@@ -182,4 +187,4 @@ check-fix: lint-fix
 
 .PHONY: clean
 clean:
-	rm -rf .venv __pycache__
+	rm -rf .venv .pytest_cache .ruff_cache .coverage __pycache__
